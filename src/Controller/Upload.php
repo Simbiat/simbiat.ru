@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Service;
+namespace App\Controller;
 
 use App\Controller\Api\Api;
+use App\Service\Curl;
+use App\Service\Errors;
 
 final class Upload extends Api
 {

@@ -11,7 +11,8 @@ extends = [
     "/app/config/quality/mago/guard.structural.toml",
     "/app/config/quality/mago/linter.toml",
     "/app/config/quality/mago/twig.formatter.toml",
-    "/app/config/quality/mago/twig.linter.toml"
+    "/app/config/quality/mago/twig.linter.toml",
+    "/app/packages/MagoRules/mago.example.toml"
 ]
 
 [source]
@@ -40,8 +41,7 @@ excludes = [
     "/app/node_modules",
     "/app/packages/DDCIcons/icons",
     "/app/public",
-    "/app/var",
-    "/app/vendor"
+    "/app/var"
 ]
 extensions = ["php"]
 

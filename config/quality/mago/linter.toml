@@ -7,7 +7,7 @@ ambiguous-constant-access = { enabled = true }
 ambiguous-function-call = { enabled = true }
 array-style = { enabled = true }
 assert-description = { enabled = true }
-assertion-style = { enabled = true }
+assertion-style = { enabled = true, style = "static" }
 block-statement = { enabled = true }
 braced-string-interpolation = { enabled = true }
 class-name = { enabled = true }
@@ -21,13 +21,13 @@ deprecated-switch-semicolon = { enabled = true }
 disallowed-functions = { enabled = true }
 enum-name = { enabled = true }
 excessive-nesting = { enabled = true }
-excessive-parameter-list = { enabled = true }
+excessive-parameter-list = { enabled = false }
 explicit-nullable-param = { enabled = true }
 explicit-octal = { enabled = true }
 file-name = { enabled = true }
 final-controller = { enabled = true }
 function-name = { enabled = true, camel = true }
-halstead = { enabled = true, effort-threshold = 7000 }
+halstead = { enabled = false }
 identity-comparison = { enabled = true }
 ineffective-format-ignore-next = { enabled = true }
 ineffective-format-ignore-region = { enabled = true }
@@ -77,6 +77,7 @@ no-insecure-comparison = { enabled = true }
 no-is-null = { enabled = true }
 no-isset = { enabled = true }
 no-iterator-to-array-in-foreach = { enabled = true }
+no-legacy-constructor = { enabled = true }
 no-literal-namespace-string = { enabled = true }
 no-literal-password = { enabled = true }
 no-missing-format-argument = { enabled = true }
@@ -168,10 +169,10 @@ string-style = { enabled = true, style = "concatenation" }
 suspicious-explode-arguments = { enabled = true }
 switch-continue-to-break = { enabled = true }
 tagged-fixme = { enabled = true }
-tagged-todo = { enabled = true }
+tagged-todo = { enabled = false }
 tainted-data-to-sink = { enabled = true }
 too-many-enum-cases = { enabled = true }
-too-many-methods = { enabled = true }
+too-many-methods = { enabled = false }
 too-many-properties = { enabled = true }
 trait-name = { enabled = true }
 use-compound-assignment = { enabled = true }

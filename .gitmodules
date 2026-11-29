@@ -85,12 +85,12 @@
 [submodule "packages/Argon"]
 	path = packages/Argon
 	url = https://github.com/Simbiat/argon-calc
-[submodule "packages/Sniffs"]
-	path = packages/Sniffs
-	url = https://github.com/Simbiat/sniffs
 [submodule "build/js/dev/HTMLESLintPlugin"]
 	path = build/js/dev/HTMLESLintPlugin
 	url = https://github.com/Simbiat/html-eslint-plugin-simbiat
 [submodule "packages/QARunner"]
 	path = packages/QARunner
 	url = https://github.com/Simbiat/qa-runner
+[submodule "packages/MagoRules"]
+	path = packages/MagoRules
+	url = https://github.com/Simbiat/mago-rules

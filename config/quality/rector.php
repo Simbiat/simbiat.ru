@@ -7,6 +7,7 @@ declare(strict_types=1);
 use Rector\Carbon\Rector\FuncCall\DateFuncCallToCarbonRector;
 use Rector\Carbon\Rector\FuncCall\TimeFuncCallToCarbonRector;
 use Rector\Carbon\Rector\New_\DateTimeInstanceToCarbonRector;
+use Rector\CodeQuality\Rector\Attribute\ExplicitAttributeNamedArgsRector;
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodingStyle\Rector\Catch_\CatchExceptionNameMatchingTypeRector;
@@ -19,6 +20,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessUnionReturnDocblockRector;
 use Rector\DeadCode\Rector\Expression\RemoveDeadStmtRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
+use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\Symfony\Configs\Rector\Closure\FromServicePublicToDefaultsPublicRector;
 use Rector\Symfony\Set\SymfonySetList;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\DocblockReturnArrayFromDirectArrayInstanceRector;
@@ -78,6 +80,10 @@ return RectorConfig::configure()
                        FromServicePublicToDefaultsPublicRector::class,
                        // Conflicts static_private_method rule
                        LocallyCalledStaticMethodToNonStaticRector::class,
+                       // PHPUnit assert functions are static, so should be referenced as static ones
+                       PreferPHPUnitThisCallRector::class,
+                       // Ignores @no-named-arguments and thus conflicts with respective checks in Psalm, PHPStan and Mago
+                       ExplicitAttributeNamedArgsRector::class,
                    ])
                    ->withPhpSets()
                    ->withSets([SymfonySetList::CONFIGS])

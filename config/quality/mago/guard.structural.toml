@@ -1,100 +1,230 @@
+# Structural guard, target state: Symfony 8.1 + Doctrine ORM 3 conventions (Maker bundle / Symfony docs).
+# Applies to App\ only. Today's code breaks many of these rules on purpose.
+# must-extend and must-implement check the class's own declaration, not inherited ancestors.
+
+# ---------------------------------------------------------------- Whole App
+
 [[guard.structural.rules]]
-on = "App\\Controller\\**"
+on = "App\\**"
+must-be = ["class", "interface", "trait", "enum"]
+reason = "Application code lives in classes. No loose functions or constants."
+
+# Symfony coding standards: abstract classes are prefixed with Abstract (e.g. AbstractController).
+[[guard.structural.rules]]
+on = "App\\**\\Abstract*"
 target = "class"
-must-be-named = "*Controller"
-must-be-final = true
-must-be-readonly = true
-only-public-methods = ['__construct', '__invoke']
-reason = "Controllers must be final and follow naming conventions."
+must-be-abstract = true
+reason = "A class named Abstract* must be abstract."
 
-# --- Controllers -----------------------------------------------------------
 [[guard.structural.rules]]
-on = "App\\Controller\\**"
+on = "App\\**"
+not-on = "App\\**\\Abstract*"
 target = "class"
-must-be-named = "*Controller"
+must-be-abstract = false
+reason = "Abstract classes must be named Abstract*."
+
+[[guard.structural.rules]]
+on = "App\\**"
+target = "interface"
+must-be-named = "*Interface"
+reason = "Interfaces end with Interface."
+
+[[guard.structural.rules]]
+on = "App\\**"
+target = "trait"
+must-be-named = "*Trait"
+reason = "Traits end with Trait."
+
+[[guard.structural.rules]]
+on = "App\\Exception\\**"
+target = "class"
+must-be-named = "*Exception"
 must-be-final = true
-must-be-readonly = true
-must-extend = '@nothing'
-only-public-methods = ['__construct', '__invoke']
-reason = "Controllers must be final and follow naming conventions."
+reason = "App\\Exception holds final exceptions named *Exception."
 
-# Allow only the classic two public hooks if you use base-class controllers instead:
-[[guard.structural.rules]]
-on = 'App\Controller\**'
-target = 'class'
-must-extend = 'Symfony\Bundle\FrameworkBundle\Controller\AbstractController'
-must-use-attribute = 'Symfony\Component\Routing\Attribute\Route'
-
-# --- Entities ---------------------------------------------------------------
-[[guard.structural.rules]]
-on = 'App\Entity\'
-must-be = ['enum', 'class', 'trait']   # no loose functions/constants in the entity dir
-reason = 'Namespace reserved for mapped classes (and enums used by them).'
-
-# NOTE: deliberately no must-be-final / must-be-readonly on entities.
-# Doctrine proxies cannot extend final classes, and ORM 3 hydration +
-# lazily-loaded association proxies break with readonly properties on
-# the to-one owning side. Enforcing finality here will fight the ORM.
-
-# --- Repositories -------------------------------------------------------------
-[[guard.structural.rules]]
-on = 'App\Repository\'
-target = 'interface'
-must-be-named = '*RepositoryInterface'
-reason = 'Repository interfaces follow a standard naming convention.'
-
-[[guard.structural.rules]]
-on = 'App\Repository\'
-target = 'class'
-must-implement = 'App\Repository\RepositoryInterface'   # adjust to your actual base contract
-must-be-final = true
-not-on = 'App\Repository\AbstractRepository'
-reason = 'Concrete repositories are final and implement the repository contract.'
-
-# --- Console commands ---------------------------------------------------------
-[[guard.structural.rules]]
-on = 'App\Command\'
-target = 'class'
-must-be-named = '*Command'
-must-extend = 'Symfony\Component\Console\Command\Command'
-must-be-final = true
-reason = 'One command per class, named after its verb, always final.'
-
-# --- Messenger handlers -------------------------------------------------------
-[[guard.structural.rules]]
-on = 'App\MessageHandler\'
-target = 'class'
-must-be-named = '*Handler'
-must-be-final = true
-only-public-methods = ['__invoke']
-reason = 'Handlers are final invokables.'
-
-# --- Event subscribers ---------------------------------------------------------
-[[guard.structural.rules]]
-on = 'App\EventSubscriber\'
-target = 'class'
-must-be-named = '*Subscriber'
-must-implement = 'Symfony\Component\EventDispatcher\EventSubscriberInterface'
-reason = 'Subscribers implement the framework interface.'
-
-# --- Forms ---------------------------------------------------------------------
-[[guard.structural.rules]]
-on = 'App\Form\'
-target = 'class'
-must-be-named = '*Type'
-must-be-readonly = true   # PHP 8.2+ readonly forms work fine with Symfony 8
-reason = 'Form types are stateless readonly value objects.'
-
-# --- Enums ----------------------------------------------------------------------
 [[guard.structural.rules]]
 on = "App\\Enum\\**"
 must-be = ["enum"]
-reason = "This namespace is designated for enums only."
+reason = "App\\Enum contains enums only."
 
-# --- Value objects / models ---------------------------------------------------
+# ---------------------------------------------------------------- HTTP layer
+
 [[guard.structural.rules]]
-on = 'App\Model\'
-target = 'class'
+on = "App\\Controller\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Controller"
 must-be-final = true
-must-be-readonly = true
-reason = 'Value objects and DTOs are immutable by definition.'
+reason = "Controllers are final and end with Controller (make:controller convention)."
+
+# ---------------------------------------------------------------- Console
+
+[[guard.structural.rules]]
+on = "App\\Command\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Command"
+must-be-final = true
+reason = "Commands are final and end with Command (make:command convention)."
+
+# ---------------------------------------------------------------- Persistence
+
+[[guard.structural.rules]]
+on = "App\\Entity\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-final = true
+must-use-attribute = [
+    ["Doctrine\\ORM\\Mapping\\Entity"],
+    ["Doctrine\\ORM\\Mapping\\Embeddable"],
+]
+reason = "Mapped entities and embeddables. final needs native lazy objects (enable_native_lazy_objects: true, ORM 3.4+, PHP 8.4+)."
+
+[[guard.structural.rules]]
+on = "App\\Entity\\**\\Abstract*"
+target = "class"
+must-use-attribute = "Doctrine\\ORM\\Mapping\\MappedSuperclass"
+reason = "Abstract entity bases are mapped superclasses."
+
+[[guard.structural.rules]]
+on = "App\\Entity\\User"
+target = "class"
+must-implement = "Symfony\\Component\\Security\\Core\\User\\UserInterface"
+reason = "The Symfony Security user."
+
+[[guard.structural.rules]]
+on = "App\\Repository\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Repository"
+must-be-final = true
+must-extend = [
+    ["Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository"],
+    ["Doctrine\\ORM\\EntityRepository"],
+]
+reason = "Repositories extend ServiceEntityRepository (or EntityRepository) and end with Repository."
+
+[[guard.structural.rules]]
+on = "App\\Repository\\**"
+target = "interface"
+must-be-named = "*RepositoryInterface"
+reason = "Repository contracts end with RepositoryInterface."
+
+# ---------------------------------------------------------------- Security
+
+[[guard.structural.rules]]
+on = "App\\Security\\Voter\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Voter"
+must-be-final = true
+must-extend = "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter"
+reason = "make:voter convention."
+
+[[guard.structural.rules]]
+on = "App\\Security\\**\\*Authenticator"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-final = true
+must-extend = "Symfony\\Component\\Security\\Http\\Authenticator\\AbstractAuthenticator"
+reason = "Custom authenticators extend AbstractAuthenticator."
+
+[[guard.structural.rules]]
+on = "App\\Security\\**\\*UserProvider"
+target = "class"
+must-be-final = true
+must-implement = "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface"
+reason = "Custom user providers."
+
+# ---------------------------------------------------------------- Events and messaging
+
+[[guard.structural.rules]]
+on = "App\\EventListener\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Listener"
+must-be-final = true
+reason = "Listeners are final and end with Listener (register with #[AsEventListener])."
+
+[[guard.structural.rules]]
+on = "App\\EventSubscriber\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Subscriber"
+must-be-final = true
+must-implement = "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+reason = "make:subscriber convention."
+
+[[guard.structural.rules]]
+on = "App\\Message\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-final = true
+reason = "Messenger messages are final data classes."
+
+[[guard.structural.rules]]
+on = "App\\MessageHandler\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Handler"
+must-be-final = true
+must-use-attribute = "Symfony\\Component\\Messenger\\Attribute\\AsMessageHandler"
+only-public-methods = ["__construct", "__invoke"]
+reason = "Handlers are final invokable classes with #[AsMessageHandler]."
+
+# ---------------------------------------------------------------- Forms, validation, Twig
+
+[[guard.structural.rules]]
+on = "App\\Form\\*"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-named = "*Type"
+must-be-final = true
+must-extend = "Symfony\\Component\\Form\\AbstractType"
+reason = "Form types (make:form convention). Sub-namespaces such as Form\\DataTransformer are not covered."
+
+[[guard.structural.rules]]
+on = "App\\Validator\\**\\*Validator"
+target = "class"
+must-be-final = true
+must-extend = "Symfony\\Component\\Validator\\ConstraintValidator"
+reason = "make:validator convention."
+
+[[guard.structural.rules]]
+on = "App\\Validator\\**"
+not-on = "{App\\Validator\\**\\*Validator,App\\**\\Abstract*}"
+target = "class"
+must-be-final = true
+must-extend = "Symfony\\Component\\Validator\\Constraint"
+reason = "Everything else in App\\Validator is a constraint."
+
+[[guard.structural.rules]]
+on = "App\\Twig\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-final = true
+reason = "Twig extensions, runtimes and components are final."
+
+[[guard.structural.rules]]
+on = "App\\Twig\\**\\*Extension"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-extend = "Twig\\Extension\\AbstractExtension"
+reason = "Classes named *Extension are Twig extensions."
+
+# ---------------------------------------------------------------- Own conventions kept from the current code
+
+[[guard.structural.rules]]
+on = "App\\Service\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-final = true
+reason = "Services are final."
+
+[[guard.structural.rules]]
+on = "App\\Notification\\**"
+not-on = "App\\**\\Abstract*"
+target = "class"
+must-be-final = true
+must-extend = "App\\Notification\\AbstractNotification"
+reason = "Notifications are final and extend AbstractNotification."

@@ -20,6 +20,25 @@
             </SchemaInfo>
           </value>
         </entry>
+        <entry key="Symfony Yaml">
+          <value>
+            <SchemaInfo>
+              <option name="generatedName" value="New Schema" />
+              <option name="name" value="Symfony Yaml" />
+              <option name="relativePathToSchema" value="config/schema.json" />
+              <option name="schemaVersion" value="JSON Schema 2020.12" />
+              <option name="patterns">
+                <list>
+                  <Item>
+                    <option name="pattern" value="true" />
+                    <option name="path" value="config/packages/*.yaml" />
+                    <option name="mappingKind" value="Pattern" />
+                  </Item>
+                </list>
+              </option>
+            </SchemaInfo>
+          </value>
+        </entry>
         <entry key="bun.lock">
           <value>
             <SchemaInfo>

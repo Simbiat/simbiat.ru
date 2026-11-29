@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Service\Routing;
 
 use App\Controller\Api\Talks\Contact;
+use App\Controller\Upload;
 use App\Service\Routing\Api\BICTracker;
 use App\Service\Routing\Api\FFTracker;
 use App\Service\Routing\Api\Talks;
 use App\Service\Routing\Api\UserControl;
-use App\Service\Upload;
 
 final class Api extends \App\Controller\Api\Api
 {

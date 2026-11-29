@@ -31,6 +31,8 @@ H /bin/phpunit
 + /build/
 H /build/BIC/
 H /build/DDL/
+H /build/docker/bun/
+H /build/docker/llm/
 H /build/js/dev/
 H /build/PSDs/
 H /build/install.sh
@@ -69,6 +71,7 @@ P /data/uploadedimages/**
 + /migrations/
 H /node_modules/
 + /packages/
+H /packages/MagoRules/
 H /packages/QARunner/
 H /packages/Sniffs/
 H /packages/**/*.md

@@ -21,14 +21,16 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/StringHelpers/" isTestSource="false" packagePrefix="Simbiat\StringHelpers\" />
       <sourceFolder url="file://$MODULE_DIR$/packages/http20/" isTestSource="false" packagePrefix="Simbiat\http20\" />
       <sourceFolder url="file://$MODULE_DIR$/tests" isTestSource="true" />
-      <sourceFolder url="file://$MODULE_DIR$/spec" isTestSource="true" />
       <sourceFolder url="file://$MODULE_DIR$/packages/Argon" isTestSource="false" packagePrefix="Simbiat\" />
       <sourceFolder url="file://$MODULE_DIR$/packages/Database/Bind" isTestSource="false" packagePrefix="Simbiat\Database\" />
       <sourceFolder url="file://$MODULE_DIR$/packages/Database/Manage" isTestSource="false" packagePrefix="Simbiat\Database\" />
       <sourceFolder url="file://$MODULE_DIR$/packages/Sniffs" isTestSource="false" packagePrefix="\" />
       <sourceFolder url="file://$MODULE_DIR$/packages/QARunner" isTestSource="false" packagePrefix="Simbiat\QARunner\" />
-      <sourceFolder url="file://$MODULE_DIR$/./packages/Sniffs/tests" isTestSource="true" packagePrefix="Simbiat\Sniffs\Tests\" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/Sniffs/tests" isTestSource="true" packagePrefix="Simbiat\Sniffs\Tests\" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/Argon/tests" isTestSource="true" packagePrefix="Simbiat\Argon\Tests\" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/MagoRules/tests" isTestSource="true" packagePrefix="Simbiat\MagoRules\Tests\" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/MagoRules" isTestSource="false" packagePrefix="Simbiat\MagoRules\" />
+      <sourceFolder url="file://$MODULE_DIR$/./packages/Argon/tests" isTestSource="true" packagePrefix="Simbiat\Argon\Tests\" />
+      <sourceFolder url="file://$MODULE_DIR$/./packages/MagoRules/tests" isTestSource="true" packagePrefix="Simbiat\MagoRules\Tests\" />
       <excludeFolder url="file://$MODULE_DIR$/doc" />
       <excludeFolder url="file://$MODULE_DIR$/!spares" />
       <excludeFolder url="file://$MODULE_DIR$/data/cache/composer/repo" />

@@ -73,7 +73,6 @@
       <path value="$PROJECT_DIR$/vendor/danog/advanced-json-rpc" />
       <path value="$PROJECT_DIR$/vendor/daverandom/libdns" />
       <path value="$PROJECT_DIR$/vendor/dealerdirect/phpcodesniffer-composer-installer" />
-      <path value="$PROJECT_DIR$/vendor/dnoegel/php-xdg-base-dir" />
       <path value="$PROJECT_DIR$/vendor/doctrine/collections" />
       <path value="$PROJECT_DIR$/vendor/doctrine/dbal" />
       <path value="$PROJECT_DIR$/vendor/doctrine/deprecations" />
@@ -275,6 +274,7 @@
       <path value="$PROJECT_DIR$/vendor/psalm/plugin-mockery" />
       <path value="$PROJECT_DIR$/vendor/psalm/plugin-laravel" />
       <path value="$PROJECT_DIR$/vendor/carthage-software/mago" />
+      <path value="$PROJECT_DIR$/vendor/weirdan/doctrine-psalm-plugin" />
     </include_path>
   </component>
   <component name="PhpInterpreters">

@@ -58,6 +58,8 @@
         <UnusedForeachValue errorLevel="suppress"/>
         <!-- Duplicates PHPStan's class.notFound, property.nonObject and potentially others -->
         <UndefinedClass errorLevel="suppress"/>
+        <!-- Duplicates Mago's named-argument-not-allowed  -->
+        <NamedArgumentNotAllowed errorLevel="suppress"/>
         <!-- Below rules duplicate PHPStan rules and produce frequent false-positives when skipping arguments or sometimes even without obvious explanation.  -->
         <PossiblyInvalidArgument errorLevel="suppress"/>
         <InvalidReturnType errorLevel="suppress"/>

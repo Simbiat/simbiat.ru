@@ -37,16 +37,8 @@ final class Session implements \SessionHandlerInterface, \SessionIdInterface, \S
         }
 
         // Set the session name for easier identification. '__Host-' prefix signals to the browser that both the Path=/ and Secure attributes are required, so that subdomains cannot modify the session cookie.
+        // TODO: Use static values in php.ini and php_dev.ini respectively
         \session_name('__Host-session_'.\preg_replace('/[^a-zA-Z\d\-_]/', '', Config::$http_host ?? 'simbiat'));
-        // Set session cookie parameters
-        \ini_set('session.cookie_lifetime', $this->session_life);
-        \ini_set('session.cookie_secure', Config::$cookie_settings['secure']);
-        \ini_set('session.cookie_partitioned', Config::$cookie_settings['partitioned']);
-        \ini_set('session.cookie_httponly', Config::$cookie_settings['httponly']);
-        \ini_set('session.cookie_path', Config::$cookie_settings['path']);
-        \ini_set('session.cookie_samesite', Config::$cookie_settings['samesite']);
-        \ini_set('session.use_strict_mode', value: true);
-        \ini_set('session.use_only_cookies', value: true);
     }
 
     /**

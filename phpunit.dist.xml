@@ -35,8 +35,11 @@
         <testsuite name="Main">
             <directory>tests</directory>
         </testsuite>
-        <testsuite name="Sniffs">
-            <directory>packages/Sniffs/tests</directory>
+        <testsuite name="Argon">
+            <directory>packages/Argon/tests</directory>
+        </testsuite>
+        <testsuite name="MagoRules">
+            <directory>packages/MagoRules/tests</directory>
         </testsuite>
     </testsuites>
     <source ignoreSuppressionOfDeprecations="true"

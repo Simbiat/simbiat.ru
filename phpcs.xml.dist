@@ -82,7 +82,10 @@
     <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
     <rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"/>
 
-    <rule ref="Squiz.PHP.CommentedOutCode"/>
+    <rule ref="Squiz.PHP.CommentedOutCode">
+        <!-- Not very useful, really, and seems to report false-positives if there are back-ticks as well -->
+        <exclude name="Squiz.PHP.CommentedOutCode.Found"/>
+    </rule>
 
     <rule ref="Squiz.WhiteSpace.SuperfluousWhitespace">
         <!-- Duplicates Symfony.Whitespace.DiscourageFitzinator.Invalid -->
@@ -329,6 +332,7 @@
             <property name="rootNamespaces" type="array">
                 <element key="src" value="App"/>
                 <element key="packages/Argon" value="Simbiat"/>
+                <element key="packages/Argon/tests" value="Simbiat\Argon\Tests"/>
                 <element key="packages/ArrayHelpers" value="Simbiat\ArrayHelpers"/>
                 <element key="packages/BIC/AccountKeying" value="Simbiat\BIC"/>
                 <element key="packages/Cron" value="Simbiat\Cron"/>
@@ -348,8 +352,8 @@
                 <element key="packages/http20" value="Simbiat\htt20"/>
                 <element key="packages/QARunner" value="Simbiat\QARunner"/>
                 <element key="packages/SandClock" value="Simbiat"/>
-                <element key="packages/Sniffs/Simbiat" value="Simbiat"/>
-                <element key="packages/Sniffs/tests" value="Simbiat\Sniffs\Tests"/>
+                <element key="packages/MagoRules/Simbiat" value="Simbiat"/>
+                <element key="packages/MagoRules/tests" value="Simbiat\MagoRules\Tests"/>
                 <element key="packages/StringHelpers" value="Simbiat\StringHelpers"/>
             </property>
         </properties>
@@ -447,14 +451,5 @@
     <!-- Reacts to empty functions in abstracts -->
     <rule ref="Squiz.Functions.MultiLineFunctionDeclaration.BraceOnSameLine">
         <exclude name="Squiz.Functions.MultiLineFunctionDeclaration.BraceOnSameLine"/>
-    </rule>
-
-    <!-- My own sniffs -->
-    <rule ref="/app/packages/Sniffs/Simbiat/ruleset.xml"/>
-    <rule ref="Simbiat"/>
-    <rule ref="Simbiat.SQL.DateTimeFunctions">
-        <properties>
-            <property name="precision" value="6"/>
-        </properties>
     </rule>
 </ruleset>

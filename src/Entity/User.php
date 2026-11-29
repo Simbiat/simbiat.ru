@@ -788,11 +788,12 @@ final class User extends Entity
         Security::log(LogType::Logout->value, 'Logout');
         // Remove rememberme cookie
         // From browser
+        // TODO: See if php.ini is used by default, so that cookie_settings can be removed. Unless migration to Symfony results in removal of this completely.
         /* @noinspection SecureCookiesTransferInspection -- Necessary parameters are provided through the array */
         \setcookie(
             'rememberme_'.Config::$http_host,
             '',
-            \array_merge(Config::$cookie_settings, ['expires' => \time() - 3600]),
+            \array_merge(Config::$cookie_settings, ['expires' => 1]),
         );
         // From DB
         if (!empty($_SESSION['cookie_id'])) {
@@ -1097,11 +1098,12 @@ final class User extends Entity
                     );
                     // Another attempt to prevent race conditions
                     if ($current_pass === $hashed_pass) {
+                        // TODO: See if php.ini is used by default, so that cookie_settings can be removed. Unless migration to Symfony results in removal of this completely.
                         /* @noinspection SecureCookiesTransferInspection Necessary parameters are provided through the array */
                         \setcookie(
                             'rememberme_'.Config::$http_host,
                             \json_encode(['cookie_id' => Security::encrypt($cookie_id), 'pass' => Security::encrypt($pass)], \JSON_THROW_ON_ERROR | \JSON_INVALID_UTF8_SUBSTITUTE | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION),
-                            \array_merge(Config::$cookie_settings, ['expires' => \time() + 2592000]),
+                            \array_merge(Config::$cookie_settings, ['expires' => \time() + 2_592_000]),
                         );
                     }
                 }

@@ -1,5 +1,5 @@
-#TODO: Update the value in doctrine.yaml as well
-ARG MARIADB_VERSION=13.0.2
+#TODO: Update the value in /config/packages/doctrine.yaml as well
+ARG MARIADB_VERSION=13.1.2
 
 FROM mariadb:${MARIADB_VERSION}
 #Copying files for initial restore. Only really needed in case no physical backup (from mariadb-backup or alternatives) is available

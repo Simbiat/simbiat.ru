@@ -40,6 +40,9 @@ parameters:
             identifier: function.inVoidCast
         -
             identifier: staticMethod.inVoidCast
+        # Duplicates Mago's named-argument-not-allowed
+        -
+            identifier: argument.named
     parallel:
         jobSize: 20
         maximumNumberOfProcesses: 8

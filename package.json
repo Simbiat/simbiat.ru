@@ -50,7 +50,6 @@
         "@types/eslint-plugin-no-constructor-bind": "*",
         "@types/eslint-plugin-no-unsanitized": "*",
         "@types/eslint-plugin-promise": "*",
-        "@types/eslint-plugin-security": "*",
         "@types/eslint-plugin-xss": "*",
         "@types/mime-db": "*",
         "@types/postcss-import": "*",

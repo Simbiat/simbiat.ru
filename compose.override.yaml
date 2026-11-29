@@ -1,4 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/master/schema/compose-spec.json
+name: simbiat-dev
+
 services:
   frankenphp:
     build:
@@ -7,7 +9,7 @@ services:
       APP_ENV: dev
       PHP_CS_FIXER_FUTURE_MODE: 1
     volumes:
-      #PHPStorm's integrations require `/opt` to be persistent
+      #PhpStorm's integrations require `/opt` to be persistent
       - ./data/temp:/opt:rw
       #Main project folder is RO but have to do RW on DEV due to https://github.com/docker/desktop-feedback/issues/491
       - ./:/app:rw
@@ -23,7 +25,12 @@ services:
     volumes:
       - ./.env.dev:/etc/supercronic/.env.dev:ro
 
+  # Note that PhpStorm starts this container and keeps it open as long as any JS/TS service is running.
+  # Whether that's a bug or not is unclear, but tracked in https://youtrack.jetbrains.com/issue/WEB-73725 and https://youtrack.jetbrains.com/issue/WEB-73722
   bun:
-    read_only: false
-    volumes:
-      - ./:/home/bun/app:rw
+    # Command is required in case some manual runs are needed, since PhpStorm stops the container right away (uses "run").
+    # Alternatively, open any TS file in PhpStorm, and then use the container it creates
+    #command: tail -f /dev/null
+    extends:
+      file: ./build/docker/bun/compose.yaml
+      service: bun

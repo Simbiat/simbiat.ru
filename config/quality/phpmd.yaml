@@ -32,6 +32,7 @@ rules:
             - NPathComplexity
             - ExcessiveClassComplexity
             - TooManyFields
+            - TooManyPublicMethods
     -   ref: rulesets/controversial.xml
         exclude:
             - CamelCaseVariableName
@@ -45,6 +46,7 @@ rules:
             # These are handled by IDE, and are also not critical
             - ShortVariable
             - LongVariable
+            - LongMethodName
     -   ref: rulesets/unusedcode.xml
         exclude:
             # Duplicates SlevomatCodingStandard.Variables.UnusedVariable, has no control over unused array values

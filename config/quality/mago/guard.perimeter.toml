@@ -1,95 +1,269 @@
+# Perimeter guard, target state: Symfony 8.1 + Doctrine ORM/DBAL, framework-free ./packages.
+# Default deny: a namespace without a matching rule may depend on nothing.
+# The most specific namespace rule wins (App\Entity\ over App\).
+# Layering also GRANTS permission to inner layers, so inner-layer dependencies need no `permit` entry.
+# Today's code breaks many of these rules on purpose (legacy Database package, Config, static helpers).
+
 [guard.perimeter]
-# Ordered innermost -> outermost. A dependency pointing further OUT is a violation.
 layering = [
-    'App\Entity',
-    'App\Repository',
-    'App\Model',
-    'App\Service',
-    'App\Form',
-    'App\EventSubscriber',
-    'App\MessageHandler',
-    'App\Security',
-    'App\Command',
-    'App\Controller',
+    "App\\Enum",
+    "App\\Entity",
+    "App\\Repository",
+    "App\\Service",
 ]
-layering-reason = 'Inner layers (entities, repositories) must never know about outer ones (forms, controllers).'
+layering-reason = "Inner layers must not depend on the layers that use them."
 
-# Vendor groups referenced from rules below with @layer:<name>.
 [guard.perimeter.layers]
-doctrine = ['Doctrine\**']
-symfony = ['Symfony\**']
-twig = ['Twig\**']
-vendor = ['GeoIp2\**', 'Matomo\DeviceDetector\**', 'Tinify\**']
-simbiat = ['Simbiat\**']
-
-# Root namespace: Kernel, wiring, etc. Needs the framework, little else.
-[[guard.perimeter.rules]]
-namespace = 'App\'
-permit = ['@native', '@self', '@layer:symfony']
-reason = 'Kernel and top-level wiring may use the framework.'
-
-# Entities are the most independent layer: only PHP, Doctrine mapping/validation.
-[[guard.perimeter.rules]]
-namespace = 'App\Entity\'
-permit = [
-    '@native',
-    '@self',
-    '@layer:doctrine',
-    'Symfony\Component\Validator\**',
+core = ["@native", "JetBrains\\PhpStorm\\**"]
+symfony = ["Symfony\\**"]
+doctrine = ["Doctrine\\**"]
+twig = ["Twig\\**"]
+vendor-libs = ["GeoIp2\\**", "DeviceDetector\\**"]
+# Pure helper packages from ./packages.
+pkg-base = [
+    "Simbiat\\StringHelpers\\**",
+    "Simbiat\\ArrayHelpers\\**",
+    "Simbiat\\SandClock",
+    "Simbiat\\CuteBytes",
 ]
-reason = 'Entities may use Doctrine persistence metadata and validation constraints, nothing else.'
+# Packages with logic. Meant for services, commands and Twig only, not for controllers or entities.
+# Not listed on purpose: Simbiat\Database (replaced by Doctrine) and Simbiat\HTMLCache (to be removed).
+pkg-libs = [
+    "Simbiat\\Cron\\**",
+    "Simbiat\\FFXIV\\**",
+    "Simbiat\\HTML\\**",
+    "Simbiat\\HTTP\\**",
+    "Simbiat\\http20\\**",
+    "Simbiat\\BIC\\**",
+    "Simbiat\\Argon\\**",
+    "Simbiat\\DDCIcons\\**",
+    "Simbiat\\Database\\Maintainer\\**",
+]
+# What an entity may use from Doctrine: mapping, column types, collections. No EntityManager.
+doctrine-mapping = [
+    "Doctrine\\ORM\\Mapping\\**",
+    "Doctrine\\DBAL\\Types\\**",
+    "Doctrine\\Common\\Collections\\**",
+]
 
-# Repositories talk to the database; doctrine + inner layers (via layering).
-[[guard.perimeter.rules]]
-namespace = 'App\Repository\'
-permit = ['@native', '@self', '@layer:doctrine']
-reason = 'Persistence lives here and only here.'
-
-# Services compose everything, including your own simbiat/* packages.
-[[guard.perimeter.rules]]
-namespace = 'App\Service\'
-permit = ['@native', '@self', '@layer:doctrine', '@layer:symfony', '@layer:simbiat', '@layer:vendor']
-reason = 'Business logic may orchestrate anything except the HTTP layer.'
-
-# Commands/forms/subscribers/handlers: framework + doctrine, no direct vendor calls.
-[[guard.perimeter.rules]]
-namespace = 'App\Command\'
-permit = ['@native', '@self', '@layer:doctrine', '@layer:symfony']
-
-[[guard.perimeter.rules]]
-namespace = 'App\Form\'
-permit = ['@native', '@self', '@layer:symfony', 'Symfony\Component\Validator\**']
-
-[[guard.perimeter.rules]]
-namespace = 'App\EventSubscriber\'
-permit = ['@native', '@self', '@layer:symfony', '@layer:doctrine']
+# ============================================================ App
 
 [[guard.perimeter.rules]]
-namespace = 'App\MessageHandler\'
-permit = ['@native', '@self', '@layer:symfony', '@layer:doctrine']
+namespace = "App\\"
+permit = ["@layer:core", "@layer:symfony"]
+reason = "Root namespace: Kernel."
 
-# Controllers: the outermost layer, may render templates too.
 [[guard.perimeter.rules]]
-namespace = 'App\Controller\'
-permit = ['@native', '@self', '@layer:symfony', '@layer:twig']
-reason = 'Controllers translate HTTP <-> services; no direct repository or ORM calls.'
+namespace = "App\\Enum\\"
+permit = ["@layer:core"]
+reason = "Enums depend on nothing."
 
-# Generated Doctrine migrations (you have doctrine-migrations-bundle): allow anything, class-like only.
 [[guard.perimeter.rules]]
-namespace = 'DoctrineMigrations\'
-permit = [{ path = '@all', kinds = ['class-like'] }]
-reason = 'Generated code; regenerated wholesale, so allow everything.'
+namespace = "App\\Exception\\"
+permit = ["@layer:core", "@layer:symfony", "App\\Exception\\**"]
 
+[[guard.perimeter.rules]]
+namespace = "App\\Entity\\"
+permit = [
+    "@layer:core", "@layer:doctrine-mapping", "App\\Enum\\**", "App\\Entity\\**",
+    "Symfony\\Component\\Validator\\**", "Symfony\\Component\\Security\\Core\\User\\**",
+    "App\\Validator\\**",
+]
+reason = "Entities hold mapping, validation attributes and data. No services, no EntityManager."
 
-# Controllers must never leak into other layers.
+[[guard.perimeter.rules]]
+namespace = "App\\Repository\\"
+permit = ["@layer:core", "@layer:doctrine", "Symfony\\Bridge\\Doctrine\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Service\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "@layer:twig", "@layer:vendor-libs",
+    "@layer:pkg-base", "@layer:pkg-libs",
+    "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**", "App\\Message\\**",
+    "App\\Exception\\**", "App\\Notification\\**",
+]
+reason = "Services must not depend on the HTTP layer, Security classes, Twig extensions or handlers."
+
+[[guard.perimeter.rules]]
+namespace = "App\\Message\\"
+permit = ["@layer:core", "Symfony\\Component\\Messenger\\**", "App\\Enum\\**", "App\\Message\\**"]
+reason = "Messages are plain data."
+
+[[guard.perimeter.rules]]
+namespace = "App\\MessageHandler\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "@layer:pkg-base",
+    "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+    "App\\Message\\**", "App\\Exception\\**", "App\\Notification\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\EventListener\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "@layer:pkg-base",
+    "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+    "App\\Message\\**", "App\\Exception\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\EventSubscriber\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "@layer:pkg-base",
+    "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+    "App\\Message\\**", "App\\Exception\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Security\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "@layer:pkg-base",
+    "App\\Security\\**", "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+    "App\\Exception\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Notification\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:twig", "@layer:pkg-base",
+    "App\\Notification\\**", "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Form\\"
+permit = [
+    "@layer:core", "@layer:symfony", "Doctrine\\ORM\\QueryBuilder", "Doctrine\\ORM\\EntityRepository",
+    "App\\Form\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**", "App\\Validator\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Validator\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "App\\Validator\\**",
+    "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Twig\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:twig", "@layer:pkg-base", "@layer:pkg-libs",
+    "App\\Twig\\**", "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**",
+]
+reason = "Twig code asks services. It does not query the database."
+
+[[guard.perimeter.rules]]
+namespace = "App\\Command\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:doctrine", "@layer:pkg-base", "@layer:pkg-libs",
+    "App\\Command\\**", "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+    "App\\Message\\**", "App\\Notification\\**", "App\\Exception\\**",
+]
+
+[[guard.perimeter.rules]]
+namespace = "App\\Controller\\"
+permit = [
+    "@layer:core", "@layer:symfony", "@layer:pkg-base",
+    "App\\Controller\\**", "App\\Service\\**", "App\\Enum\\**", "App\\Entity\\**", "App\\Repository\\**",
+    "App\\Form\\**", "App\\Message\\**", "App\\Exception\\**",
+]
+reason = "Controllers translate HTTP to services. No EntityManager, DBAL or logic packages."
+
+[[guard.perimeter.rules]]
+namespace = "App\\Tests\\"
+permit = ["@all"]
+
+[[guard.perimeter.rules]]
+namespace = "DoctrineMigrations\\"
+permit = ["@all"]
+reason = "Generated code. Only has an effect if the migrations folder is in [source].paths."
+
+[[guard.perimeter.rules]]
+namespace = "App\\DataFixtures\\"
+permit = ["@layer:core", "@layer:doctrine", "@layer:symfony", "App\\Enum\\**", "App\\Entity\\**", "App\\DataFixtures\\**"]
+
+# ============================================================ Restrictions
+
 [[guard.perimeter.restrictions]]
-dependency = 'App\Controller\'
-allow-from = ['App\Controller']
-reason = 'Controllers are leaf nodes of the dependency graph.'
+dependency = "App\\Controller\\**"
+allow-from = [
+    "App\\Controller\\"
+]
+reason = "Controllers are only referenced by other controllers. Routing is Symfony's job."
 
-# Keep the entity manager confined to repositories (and fixtures, if you have them).
 [[guard.perimeter.restrictions]]
-dependency = 'Doctrine\ORM\'
-allow-from = ['App\Repository', 'App\DataFixtures']
-kinds = ['class-like']
-reason = 'Direct ORM access is only allowed inside the persistence layer.'
+dependency = "PHPUnit\\**"
+allow-from = [
+    "App\\Tests\\**",
+    "Simbiat\\Argon\\Tests\\**",
+    "Simbiat\\MagoRules\\Tests\\**",
+    "Simbiat\\Sniffs\\Tests\\**"
+]
+reason = "PHPUnit belongs in tests only."
+
+# ============================================================ Packages (framework-free)
+# No package may use App\, Symfony\ or Doctrine\.
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\"
+permit = ["@layer:core", "Simbiat\\StringHelpers\\**", "Simbiat\\http20\\**"]
+reason = "Root-namespace packages: Argon, CuteBytes, DDCIcons, HTMLCache, SandClock."
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\StringHelpers\\"
+permit = ["@layer:core", "Simbiat\\StringHelpers\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\ArrayHelpers\\"
+permit = ["@layer:core", "Simbiat\\ArrayHelpers\\**", "Simbiat\\StringHelpers\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\Database\\"
+permit = ["@layer:core", "Simbiat\\Database\\**", "@layer:pkg-base"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\Cron\\"
+permit = ["@layer:core", "Simbiat\\Cron\\**", "Simbiat\\Database\\**", "Simbiat\\HTTP\\**", "Simbiat\\StringHelpers\\**", "Simbiat\\SandClock"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\FFXIV\\"
+permit = ["@layer:core", "Simbiat\\FFXIV\\**", "Simbiat\\StringHelpers\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\HTML\\"
+permit = ["@layer:core", "Simbiat\\HTML\\**", "Simbiat\\StringHelpers\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\HTTP\\"
+permit = ["@layer:core", "Simbiat\\HTTP\\**", "Simbiat\\StringHelpers\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\http20\\"
+permit = ["@layer:core", "Simbiat\\http20\\**", "Simbiat\\SandClock", "Simbiat\\StringHelpers\\**"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\BIC\\"
+permit = ["@layer:core", "Simbiat\\BIC\\**"]
+
+# ============================================================ Dev tooling (not guarded)
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\QARunner\\"
+permit = ["@all"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\Sniffs\\"
+permit = ["@all"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\MagoRules\\"
+permit = ["@all"]
+
+[[guard.perimeter.rules]]
+namespace = "Simbiat\\Argon\\Tests\\"
+permit = ["@all"]
+reason = "Package test code is not guarded."
+
+[[guard.perimeter.rules]]
+namespace = "@global"
+permit = ["@all"]
+reason = "Bootstrap and bin scripts."

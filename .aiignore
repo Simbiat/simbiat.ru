@@ -1,27 +1,28 @@
 #Ignore secrets
-.env
+/.env
+/.env.dev
+/.env.test
+/.env.*
 *.key
 *.pem
+/auth.json
 
 #Ignore temp files
 *.tmp
 
-#Ignore logs
-logs/
-
 #Ignore data folder
-data/
+/data
 
 #Ignore assets
-assets/
-public/assets/
+/assets/
+/public/assets/
 
 #Ignore project files
 .idea/
 *.iml
 
 #Ignore node_modules, since only used by dev tools
-node_modules/
+/node_modules
 
 #DDC Icons
 /packages/DDCIcons/icons/
@@ -29,5 +30,10 @@ node_modules/
 /build/PSDs/
 /build/phpmyadmin/
 
-vendor/
-var/
+/vendor/
+/var/
+
+# Some DDL files should be ignored due to sensitive data
+/build/DDL/000-create_users.sql
+/build/DDL/999-Z-Admin.sql
+/build/DDL/000-optimization_commands.txt

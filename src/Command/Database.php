@@ -8,6 +8,7 @@ use App\Service\Config;
 use App\Service\Errors;
 use Doctrine\DBAL\Connection;
 use Simbiat\Database\Maintainer\Analyzer;
+use Simbiat\Database\Maintainer\CommandsList;
 use Simbiat\Database\Maintainer\Settings;
 use Simbiat\Database\Manage;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -102,19 +103,20 @@ final readonly class Database
             $pdo = $this->connection->getNativeConnection();
             $analyzer = new Analyzer($pdo);
             $settings = new Settings($pdo);
+            $commands = new CommandsList($pdo);
             // Ensure we have all tables, even though we end up doing this twice
             $analyzer->updateTables(Config::$database_name);
             // Ensure settings are set to what we want
-            $settings->setTableFineTune(Config::$database_name, [], 'analyze_histogram', flag: true)
-                     ->setTableFineTune(Config::$database_name, [], 'analyze_histogram_auto', flag: true)
-                     ->setThresholdFragmentation(Config::$database_name, [], 5.0)
-                     ->setRun(Config::$database_name, [], 'check', flag: true)
-                     ->setRun(Config::$database_name, [], 'fulltext_rebuild', flag: true)
-                     ->setGlobalFineTune('prefer_compressed', flag: true)
-                     ->setGlobalFineTune('prefer_extended', flag: true)
-                     ->setGlobalFineTune('compress_auto_run', flag: true)
-                     ->setGlobalFineTune('use_flush', flag: true);
-            $analyzer->writeCommandsToFiles(Config::$work_dir.'/data/backups/optimization', Config::$database_name, [], integrate: true);
+            (void) $settings->setTableFineTune(Config::$database_name, [], 'analyze_histogram', flag: true)
+                            ->setTableFineTune(Config::$database_name, [], 'analyze_histogram_auto', flag: true)
+                            ->setThresholdFragmentation(Config::$database_name, [], 5.0)
+                            ->setRun(Config::$database_name, [], 'check', flag: true)
+                            ->setRun(Config::$database_name, [], 'fulltext_rebuild', flag: true)
+                            ->setGlobalFineTune('prefer_compressed', flag: true)
+                            ->setGlobalFineTune('prefer_extended', flag: true)
+                            ->setGlobalFineTune('compress_auto_run', flag: true)
+                            ->setGlobalFineTune('use_flush', flag: true);
+            $commands->writeCommandsToFiles(Config::$work_dir.'/data/backups/optimization', Config::$database_name, integrate: true);
         } catch (\Throwable $throwable) {
             Errors::error_log($throwable, cli: true);
 
