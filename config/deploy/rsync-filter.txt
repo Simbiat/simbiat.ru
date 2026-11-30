@@ -68,7 +68,8 @@ P /data/uploaded/**
 # Has subfolders
 - /data/uploadedimages/**
 P /data/uploadedimages/**
-+ /migrations/
+# This is a legacy folder, Symfony 8.2 moved it to /src
+H /migrations/
 H /node_modules/
 + /packages/
 H /packages/MagoRules/
@@ -118,6 +119,7 @@ H /.gitattributes
 H /.gitignore
 H /.gitmodules
 H /.php-cs-fixer-dist.php
+H /.symfony.local.yaml
 H /.twig-cs-fixer.cache
 H /AGENTS.md
 H /auth.json
