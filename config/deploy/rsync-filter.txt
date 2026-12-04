@@ -27,8 +27,8 @@ H /.idea/
 + /bin/
 H /bin/backup-and-mirror.sh
 H /bin/deploy.sh
-H /bin/update-recipes.sh
 H /bin/phpunit
+H /bin/update-recipes.sh
 + /build/
 H /build/BIC/
 H /build/DDL/
@@ -69,6 +69,7 @@ P /data/uploaded/**
 # Has subfolders
 - /data/uploadedimages/**
 P /data/uploadedimages/**
+H /docs/
 # This is a legacy folder, Symfony 8.2 moved it to /src
 H /migrations/
 H /node_modules/
