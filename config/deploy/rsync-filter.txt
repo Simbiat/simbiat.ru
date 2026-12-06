@@ -79,7 +79,7 @@ H /packages/QARunner/
 H /packages/Sniffs/
 H /packages/**/*.md
 H /packages/**/*.sql
-H /packages/**/.gitatributes
+H /packages/**/.gitattributes
 H /packages/**/.gitignore
 H /packages/**/composer.json
 H /packages/**/LICENSE
@@ -116,11 +116,11 @@ H /.env.dev
 H /.env.test
 - /.env.local.php
 P /.env.local.php
-H /example.env
+H /.example.env
 H /.gitattributes
 H /.gitignore
 H /.gitmodules
-H /.php-cs-fixer-dist.php
+H /.php-cs-fixer.dist.php
 H /.symfony.local.yaml
 H /.twig-cs-fixer.cache
 H /AGENTS.md
